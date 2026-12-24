@@ -13,9 +13,8 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["vite/client", "node"],
     "paths": {
-      "@/*": ["./src/*"],
-      "content-collections": ["./.content-collections/generated"]
+      "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "content-collections.ts", "vite.config.ts"]
+  "include": ["src", "scripts/articles-plugin.ts", "vite.config.ts"]
 }

@@ -5,8 +5,8 @@ import { ThemeToggle } from '@/components/theme-toggle'
 import { CategoryLabels, getContentById } from '@/content'
 
 export const Route = createFileRoute('/$id')({
-  loader: ({ params }) => {
-    const article = getContentById(params.id)
+  loader: async ({ params }) => {
+    const article = await getContentById(params.id)
     if (!article) {
       throw notFound()
     }

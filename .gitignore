@@ -37,6 +37,3 @@ coverage
 
 # Vitest
 __screenshots__/
-
-# Content Collections
-.content-collections/

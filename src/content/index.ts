@@ -1,4 +1,4 @@
-import { allArticles } from 'content-collections'
+import { articleLoaders, articleSummaries } from 'virtual:articles'
 
 export const Category = {
   Blog: 'blog',
@@ -21,39 +21,39 @@ export type MarkdownContent = {
   render: string
 }
 
+export type ArticleSummary = Omit<MarkdownContent, 'render'>
+
 function parseTimestamp(date: string): number {
   if (!date) return 0
   const parsed = new Date(date).getTime()
   return Number.isNaN(parsed) ? 0 : parsed
 }
 
-const allItems: MarkdownContent[] = [...allArticles].sort(
+const summaries: ArticleSummary[] = [...articleSummaries].sort(
   (a, b) => parseTimestamp(b.date) - parseTimestamp(a.date),
 )
 
-const itemsByTitle = new Map<string, MarkdownContent>(allItems.map((item) => [item.title, item]))
-
-export type ArticleSummary = Omit<MarkdownContent, 'render'>
-
-const summaries: ArticleSummary[] = allItems.map(({ render: _render, ...rest }) => rest)
-
-export function getAllContent(): MarkdownContent[] {
-  return allItems
-}
+const summariesByTitle = new Map<string, ArticleSummary>(summaries.map((item) => [item.title, item]))
 
 export function getArticleSummaries(): ArticleSummary[] {
   return summaries
 }
 
-export function getContentById(rawId: string): MarkdownContent | undefined {
+export async function getContentById(rawId: string): Promise<MarkdownContent | undefined> {
   const normalized = rawId.replace(/^\/+/, '')
-  const direct = itemsByTitle.get(normalized)
-  if (direct) return direct
-
-  try {
-    const decoded = decodeURIComponent(normalized)
-    return itemsByTitle.get(decoded)
-  } catch {
-    return undefined
+  let summary = summariesByTitle.get(normalized)
+  if (!summary) {
+    try {
+      summary = summariesByTitle.get(decodeURIComponent(normalized))
+    } catch {
+      return undefined
+    }
   }
+  if (!summary) return undefined
+
+  const loadRender = articleLoaders[summary.path]
+  if (!loadRender) return undefined
+
+  const { default: render } = await loadRender()
+  return { ...summary, render }
 }

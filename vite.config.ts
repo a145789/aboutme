@@ -1,14 +1,14 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite-plus'
-import contentCollections from '@content-collections/vite'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
+import { articlesPlugin } from './scripts/articles-plugin'
 
 export default defineConfig({
   base: '/aboutme/',
   plugins: [
-    contentCollections(),
+    articlesPlugin(),
     tailwindcss(),
     tanstackStart({
       prerender: {
@@ -23,27 +23,19 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
-      'content-collections': fileURLToPath(
-        new URL('./.content-collections/generated', import.meta.url),
-      ),
     },
   },
   fmt: {
-    ignorePatterns: [
-      'dist/**',
-      '.tanstack/**',
-      '.content-collections/**',
-      'src/routeTree.gen.ts',
-      'src/content/**',
-    ],
+    ignorePatterns: ['dist/**', '.tanstack/**', 'src/routeTree.gen.ts', 'src/content/**'],
     singleQuote: true,
     semi: false,
     printWidth: 100,
   },
   lint: {
-    ignorePatterns: ['dist/**', '.tanstack/**', '.content-collections/**', 'src/routeTree.gen.ts'],
+    ignorePatterns: ['dist/**', '.tanstack/**', 'src/routeTree.gen.ts'],
     options: {
-      typeAware: false,
+      typeAware: true,
+      typeCheck: true,
     },
   },
 })

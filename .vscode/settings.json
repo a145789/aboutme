@@ -1,7 +1,7 @@
 {
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.patterns": {
-    "vite.config.*": "content-collections.ts, jsconfig*, vitest.config.*",
+    "vite.config.*": "jsconfig*, vitest.config.*",
     "package.json": "package-lock.json, pnpm*, .yarnrc*, yarn*, .editorconfig"
   },
   "editor.codeActionsOnSave": {
