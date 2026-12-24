@@ -1,0 +1,1 @@
+var e=`<p>依旧找不到面试，修改了简历，等待下周再试，五一前大概是约不到面试了。今天下小雨，突然得知了一个消息，心情变得很糟糕。还要改 <code>Varlet</code> 的 <code>input</code> ，陷入困局，希望一切都好。</p>`;export{e as default};

@@ -1,0 +1,1 @@
+var e=`<p>天气一般，博客基本完成。</p>`;export{e as default};
