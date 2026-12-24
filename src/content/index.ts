@@ -1,87 +1,59 @@
-import contentDataRaw from '@/.generated/content.json'
-const contentData = contentDataRaw as {
-  items: Array<{
-    path: string
-    raw: string
-    title: string
-    date: string
-    year: number
-    category: Category
-    render: string
-  }>
-  moduleRawPath: Record<string, { path: string; category: Category }>
-}
+import { allArticles } from 'content-collections'
 
-export enum Category {
-  Blog = 'blog',
-  Record = 'record',
-}
+export const Category = {
+  Blog: 'blog',
+  Record: 'record',
+} as const
 
-const moduleRawPath = (contentData.moduleRawPath ?? {}) as Record<
-  string,
-  { path: string; category: Category }
->
-function getPath(path: string) {
-  return moduleRawPath[path]
-}
+export type Category = (typeof Category)[keyof typeof Category]
 
-const urls = Object.keys(moduleRawPath)
+export const CategoryLabels: Record<Category, string> = {
+  [Category.Blog]: '博客',
+  [Category.Record]: '小记录',
+}
 
 export type MarkdownContent = {
   path: string
-  raw: string
   title: string
   date: string
   year: number
   category: Category
-  render?: string
+  render: string
 }
 
-const mdMap = new Map<string, MarkdownContent>()
-
-async function loadContent(url: string) {
-  const item = (contentData.items ?? []).find((it: any) => it.title === url)
-  if (!item) throw new Error(`Content not found: ${url}`)
-  const content: MarkdownContent = {
-    path: item.path,
-    title: item.title,
-    raw: item.raw ?? '',
-    date: item.date,
-    year: item.year,
-    category: item.category as Category,
-    render: item.render,
-  }
-  return content
+function parseTimestamp(date: string): number {
+  if (!date) return 0
+  const parsed = new Date(date).getTime()
+  return Number.isNaN(parsed) ? 0 : parsed
 }
 
-async function getAllContent() {
-  if (mdMap.size !== urls.length) {
-    await Promise.all(
-      urls
-        .filter((url) => !mdMap.has(url))
-        .map(async (url) => {
-          const content = await loadContent(url)
-          mdMap.set(url, content)
-        }),
-    )
-  }
-  return [...mdMap.values()]
+const allItems: MarkdownContent[] = [...allArticles].sort(
+  (a, b) => parseTimestamp(b.date) - parseTimestamp(a.date),
+)
+
+const itemsByTitle = new Map<string, MarkdownContent>(allItems.map((item) => [item.title, item]))
+
+export type ArticleSummary = Omit<MarkdownContent, 'render'>
+
+const summaries: ArticleSummary[] = allItems.map(({ render: _render, ...rest }) => rest)
+
+export function getAllContent(): MarkdownContent[] {
+  return allItems
 }
 
-async function getContent(url: string) {
-  url = url.replace('/', '')
-  url = decodeURIComponent(url)
-
-  if (!getPath(url)) {
-    return
-  }
-
-  if (!mdMap.has(url)) {
-    const content = await loadContent(url)
-    mdMap.set(content.title, content)
-  }
-
-  return mdMap.get(url)!
+export function getArticleSummaries(): ArticleSummary[] {
+  return summaries
 }
 
-export { moduleRawPath, getContent, getAllContent }
+export function getContentById(rawId: string): MarkdownContent | undefined {
+  const normalized = rawId.replace(/^\/+/, '')
+  const direct = itemsByTitle.get(normalized)
+  if (direct) return direct
+
+  try {
+    const decoded = decodeURIComponent(normalized)
+    return itemsByTitle.get(decoded)
+  } catch {
+    return undefined
+  }
+}

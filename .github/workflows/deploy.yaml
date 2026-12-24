@@ -9,40 +9,38 @@ on:
     branches:
       - main
 
+permissions:
+  contents: write
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Set node
-        uses: actions/setup-node@v3
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1
         with:
-          registry-url: https://registry.npmjs.org/
-          node-version: 22.x
-
-      - name: Setup rust cache
-        uses: Swatinem/rust-cache@v1
-      - name: Install wasm-pack
-        uses: jetli/wasm-pack-action@v0.3.0
-
-      - name: Setup Rust
-        run: rustup set profile default
-
-      - name: Setup
-        run: npm i -g pnpm
+          node-version: '26'
+          cache: true
 
       - name: Install
-        run: pnpm install --no-frozen-lockfile
+        run: vp install
+
+      - name: Check
+        run: vp check
+
+      - name: Typecheck
+        run: pnpm run typecheck
 
       - name: Build
-        run: pnpm build
+        run: pnpm run build
 
-      - name: Deploy 🚀
-        uses: JamesIves/github-pages-deploy-action@v4.3.3
+      - name: Deploy to GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          branch: gh-pages # The branch the action should deploy to.
-          folder: dist # The folder the action should deploy.
-        env:
-          ACCESS_TOKEN: ${{secrets.GITHUB_TOKEN}}
+          branch: gh-pages
+          folder: dist/client

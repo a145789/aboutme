@@ -1,0 +1,303 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --bg: #fbfbfa;
+  --surface: #f2f2ef;
+  --surface-hover: #eaeae5;
+  --surface-elevated: #ffffff;
+  --text: #1c1c1a;
+  --text-muted: #6e6e68;
+  --border: #e7e7e2;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --code-bg: #f4f4f2;
+  --blockquote-bg: #f4f4f1;
+  --blockquote-border: #d4d4ce;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #121213;
+  --surface: #1b1b1e;
+  --surface-hover: #242428;
+  --surface-elevated: #18181b;
+  --text: #ededeb;
+  --text-muted: #989892;
+  --border: #27272a;
+  --accent: #60a5fa;
+  --accent-soft: rgba(96, 165, 250, 0.12);
+  --code-bg: #18181b;
+  --blockquote-bg: #18181b;
+  --blockquote-border: #3f3f46;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+      'Microsoft YaHei', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--text);
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+}
+
+.article-prose {
+  font-size: 0.96875rem;
+  line-height: 1.78;
+  color: var(--text);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.article-prose > *:first-child {
+  margin-top: 0;
+}
+
+.article-prose > *:last-child {
+  margin-bottom: 0;
+}
+
+.article-prose h1,
+.article-prose h2,
+.article-prose h3,
+.article-prose h4,
+.article-prose h5,
+.article-prose h6 {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  color: var(--text);
+  margin-top: 2em;
+  margin-bottom: 0.75em;
+}
+
+.article-prose h1 {
+  font-size: 1.5rem;
+}
+
+.article-prose h2 {
+  font-size: 1.3rem;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--border);
+}
+
+.article-prose h3 {
+  font-size: 1.125rem;
+}
+
+.article-prose h4 {
+  font-size: 1rem;
+}
+
+.article-prose h5,
+.article-prose h6 {
+  font-size: 0.925rem;
+  color: var(--text-muted);
+}
+
+.article-prose p {
+  margin-bottom: 1.15em;
+}
+
+.article-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.article-prose a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.article-prose strong {
+  font-weight: 650;
+  color: var(--text);
+}
+
+.article-prose em {
+  font-style: italic;
+}
+
+.article-prose ul,
+.article-prose ol {
+  margin: 0.9em 0 1.2em;
+  padding-left: 1.5em;
+}
+
+.article-prose ul {
+  list-style-type: disc;
+}
+
+.article-prose ol {
+  list-style-type: decimal;
+}
+
+.article-prose ul ul,
+.article-prose ol ul {
+  list-style-type: circle;
+  margin: 0.35em 0;
+}
+
+.article-prose ol ol,
+.article-prose ul ol {
+  list-style-type: lower-alpha;
+  margin: 0.35em 0;
+}
+
+.article-prose li {
+  margin: 0.35em 0;
+  line-height: 1.72;
+}
+
+.article-prose li::marker {
+  color: var(--text-muted);
+}
+
+.article-prose blockquote {
+  margin: 1.3em 0;
+  padding: 0.75em 1.05em;
+  background-color: var(--blockquote-bg);
+  border-left: 3px solid var(--blockquote-border);
+  border-radius: 0 0.5rem 0.5rem 0;
+  color: var(--text-muted);
+}
+
+.article-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.article-prose hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2em 0;
+}
+
+.article-prose :not(pre) > code {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
+  font-size: 0.86em;
+  padding: 0.16em 0.4em;
+  border-radius: 0.35rem;
+  background-color: var(--code-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.article-prose pre {
+  margin: 1.35em 0;
+  padding: 1rem 1.125rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background-color: var(--code-bg) !important;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.article-prose pre::-webkit-scrollbar {
+  height: 6px;
+}
+
+.article-prose pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.article-prose pre::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 9999px;
+}
+
+.article-prose pre code {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
+  font-size: inherit;
+  background-color: transparent !important;
+  border: none;
+  padding: 0;
+}
+
+.article-prose .shiki {
+  background-color: var(--code-bg) !important;
+}
+
+.dark .article-prose .shiki,
+.dark .article-prose .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: transparent !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+.article-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.4em 0;
+  font-size: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  display: block;
+  overflow-x: auto;
+}
+
+.article-prose table th,
+.article-prose table td {
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.article-prose table th:last-child,
+.article-prose table td:last-child {
+  border-right: none;
+}
+
+.article-prose table tr:last-child td {
+  border-bottom: none;
+}
+
+.article-prose table th {
+  background-color: var(--surface);
+  font-weight: 600;
+}
+
+.article-prose table tbody tr:nth-child(even) {
+  background-color: color-mix(in srgb, var(--surface) 45%, transparent);
+}
+
+.article-prose img {
+  max-width: 100%;
+  height: auto;
+  margin: 1.4em 0;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border);
+}
