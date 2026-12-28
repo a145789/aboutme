@@ -27,6 +27,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "oxc-transform-react": "^0.164.0",
     "rehype-external-links": "^3.0.0",
     "rehype-raw": "7.0.0",
     "rehype-stringify": "10.0.1",

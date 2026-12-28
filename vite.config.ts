@@ -18,7 +18,7 @@ export default defineConfig({
         failOnError: true,
       },
     }),
-    viteReact(),
+    viteReact({ compiler: true }),
   ],
   resolve: {
     alias: {
@@ -33,6 +33,7 @@ export default defineConfig({
   },
   lint: {
     ignorePatterns: ['dist/**', '.tanstack/**', 'src/routeTree.gen.ts'],
+    plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'react'],
     options: {
       typeAware: true,
       typeCheck: true,

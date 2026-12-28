@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { motion } from 'motion/react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Category, CategoryLabels, getArticleSummaries } from '@/content'
 import type { ArticleSummary } from '@/content'
@@ -17,7 +17,11 @@ function isValidCategory(value: unknown): value is Category {
   return value === Category.Blog || value === Category.Record
 }
 
+const filterListeners = new Set<() => void>()
+let fallbackFilter: FilterValue = 'all'
+
 function readStoredFilter(): FilterValue {
+  if (typeof window === 'undefined') return 'all'
   try {
     const storedFilter = window.localStorage.getItem('contentFilter')
     if (storedFilter) {
@@ -37,10 +41,40 @@ function readStoredFilter(): FilterValue {
         if (hasBlog) return Category.Blog
       }
     }
+    return 'all'
+  } catch {
+    return fallbackFilter
+  }
+}
+
+function getFilterServerSnapshot(): FilterValue {
+  return 'all'
+}
+
+function subscribeFilter(onStoreChange: () => void): () => void {
+  filterListeners.add(onStoreChange)
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === 'contentFilter' || event.key === 'checkedCategories' || event.key === null) {
+      onStoreChange()
+    }
+  }
+  window.addEventListener('storage', onStorage)
+  return () => {
+    filterListeners.delete(onStoreChange)
+    window.removeEventListener('storage', onStorage)
+  }
+}
+
+function setStoredFilter(next: FilterValue) {
+  fallbackFilter = next
+  try {
+    window.localStorage.setItem('contentFilter', JSON.stringify(next))
   } catch {
     // ignore storage errors
   }
-  return 'all'
+  for (const listener of filterListeners) {
+    listener()
+  }
 }
 
 function formatShortDate(dateStr: string): string {
@@ -61,22 +95,7 @@ export const Route = createFileRoute('/')({
 
 function HomePage() {
   const articles = Route.useLoaderData()
-  const [filter, setFilter] = useState<FilterValue>('all')
-  const [hydrated, setHydrated] = useState(false)
-
-  useEffect(() => {
-    setFilter(readStoredFilter())
-    setHydrated(true)
-  }, [])
-
-  useEffect(() => {
-    if (!hydrated) return
-    try {
-      window.localStorage.setItem('contentFilter', JSON.stringify(filter))
-    } catch {
-      // ignore storage errors
-    }
-  }, [filter, hydrated])
+  const filter = useSyncExternalStore(subscribeFilter, readStoredFilter, getFilterServerSnapshot)
 
   const filtered = useMemo(
     () => (filter === 'all' ? articles : articles.filter((item) => item.category === filter)),
@@ -140,7 +159,7 @@ function HomePage() {
               <button
                 key={item.value}
                 type="button"
-                onClick={() => setFilter(item.value)}
+                onClick={() => setStoredFilter(item.value)}
                 aria-pressed={active}
                 className={`relative cursor-pointer rounded-full px-3.5 py-1 text-xs font-medium transition-colors sm:text-sm ${
                   active
